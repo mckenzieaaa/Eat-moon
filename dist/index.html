@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#151841">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="小黑猫想尝尝月亮的味道。一口也别浪费。在限定口数内，把月亮的每个小角落都吃干净。">
+<title>偷吃月亮</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23272f77'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23ffdf80'/%3E%3Cpath fill='%23111a39' d='M10 47Q7 21 20 34Q31 31 36 34Q48 21 46 48Q45 58 28 58Q11 57 10 47Z'/%3E%3Cg fill='%23ffe99b'%3E%3Ccircle cx='21' cy='44' r='3'/%3E%3Ccircle cx='36' cy='44' r='3'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<link rel="modulepreload" href="levels.js">
+<link rel="modulepreload" href="board.js">
+<link rel="modulepreload" href="progress.js">
+<link rel="modulepreload" href="game.js">
+
+<link rel="modulepreload" href="art.js">
+<link rel="modulepreload" href="sky.js">
+<link rel="modulepreload" href="kitten.js">
+<link rel="modulepreload" href="moon.js">
+<link rel="modulepreload" href="audio.js">
+<link rel="modulepreload" href="palette.js">
+</head>
+<body>
+<main id="world" data-level="1" data-scene="ready">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <div id="grain" aria-hidden="true"></div>
+  <canvas id="game" role="application" tabindex="0" aria-label="偷吃月亮。拖动瞄准或轻点月亮，松手跳起。在限定口数内吃光所有碎屑。也可用方向键瞄准，空格键跳起。"></canvas>
+  <h1 id="title" aria-label="偷吃月亮">
+    <svg viewBox="-7 -8 336 100" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g stroke="#fff8dc" stroke-width="7.5">
+        <!-- Each glyph has a separate baseline and tilt. -->
+        <g transform="translate(25 13) rotate(-8 33 33)">
+          <path d="M15 5 Q11 19 1 28 M10 20 Q10 39 9 60"/>
+          <path d="M19 18 Q30 14 40 3 Q50 12 63 16 M31 21 L52 20"/>
+          <path stroke-width="6.6" d="M18 61 Q23 51 22 30 L40 29 L40 56 Q40 61 33 59 M23 40 L38 39 M22 49 L38 48 M49 31 L49 47 M60 26 L60 54 Q60 62 52 60"/>
+        </g>
+        <g transform="translate(97 7) rotate(4 32 33)">
+          <path d="M3 17 L4 50 M4 17 Q11 16 20 16 L19 46 L5 47"/>
+          <path stroke-width="8.3" d="M36 3 Q34 14 27 21 M34 12 L61 11 M31 29 Q42 27 54 27 C49 33 33 44 32 51 C30 62 40 61 49 61 Q63 61 62 49"/>
+        </g>
+      </g>
+      <g stroke="#ffdf87" stroke-width="9">
+        <g transform="translate(166 9) rotate(-5 31 34)">
+          <path d="M6 60 Q16 48 14 8 Q34 6 54 7 Q55 27 55 53 Q55 64 40 60 M16 25 L52 24 M15 42 L52 41"/>
+        </g>
+        <g transform="translate(232 13) rotate(8 32 33)" stroke-width="7.5">
+          <path d="M31 2 L33 6 M5 10 Q28 8 58 8 M15 20 L16 30 L49 29 L50 19 Z M4 46 L4 39 Q31 37 60 38 L60 46 M12 61 Q22 59 22 47 L41 47 L41 55 Q40 62 50 61 Q60 61 60 55"/>
+        </g>
+      </g>
+      <g stroke="#ffdb7c" stroke-width="4.6">
+        <path d="M16 13 l-5 -8 M9 22 l-10 -3"/>
+      </g>
+      <path fill="#ffedac" d="M306 0 Q307 13 318 15 Q307 16 305 29 Q304 17 293 16 Q304 13 306 0Z"/>
+      <circle cx="320" cy="4" r="2.8" fill="#fff7d4"/>
+    </svg>
+  </h1>
+  <button id="sound" type="button" aria-label="关闭声音" aria-pressed="true">
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4.7 9.4H7L12.1 5Q13.6 3.8 13.6 5.9V20Q13.6 22.2 12.1 20.9L7 16.6H4.7Q3 16.6 3 15V11Q3 9.4 4.7 9.4Z"/>
+      <path class="on" d="M17.4 9.5a5.2 5.2 0 0 1 0 7M20.6 6.1a10 10 0 0 1 0 13.8"/>
+      <path class="off" d="M17.8 10.3l5.4 5.4m0-5.4-5.4 5.4"/>
+    </svg>
+  </button>
+  <button id="stage" aria-label="选择关卡" aria-haspopup="dialog" type="button">
+    <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><rect x="1" y="1" width="7.8" height="7.8" rx="2.7"/><rect x="11.2" y="1" width="7.8" height="7.8" rx="2.7"/><rect x="1" y="11.2" width="7.8" height="7.8" rx="2.7"/><rect x="11.2" y="11.2" width="7.8" height="7.8" rx="2.7"/></svg>
+    <span id="stageNo">第 1 关</span>
+  </button>
+  <div id="score" aria-hidden="true"><span>剩</span><b id="count">0</b><span>口</span></div>
+  <div id="hint">
+    <svg viewBox="0 0 30 31" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11.7 28.3C7 25.7 5.1 22.4 2.9 18.9C1.2 16.2 3.5 14 5.6 15.5L9.7 18.3V7.5a2.34 2.34 0 0 1 4.68 0V14.5V12.2a2.29 2.29 0 0 1 4.58.1v2.9-1.7a2.2 2.2 0 0 1 4.4 0v2.6-1a2.07 2.07 0 0 1 4.14 0C27.8 22 27.3 24.2 24.8 28.3"/>
+      <path d="M5.7 8.3A6.45 6.45 0 1 1 18.4 7" stroke-width="1.8"/>
+    </svg>
+    <span id="instruction">拖动瞄准，10 口内吃光</span>
+  </div>
+  <div id="result" aria-hidden="true">
+    <p id="message">今晚，猫成了月亮</p>
+    <div id="record"></div>
+  </div>
+  <button id="again" type="button" disabled>下一关</button>
+  <div id="tip"></div>
+  <div class="sr" id="say" aria-live="polite"></div>
+</main>
+<dialog id="picker" aria-labelledby="pickTitle">
+  <section>
+    <header><h2 id="pickTitle">选择关卡</h2>
+      <button id="close" aria-label="关闭选关"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 4L16 16M4 16L16 4"/></svg></button>
+    </header>
+    <div id="tiles"></div>
+    <div id="pages" hidden><button id="prior">上一页</button><span id="range"></span><button id="next">下一页</button></div>
+  </section>
+</dialog>
+<script type="module" src="game.js"></script>
+</body>
+</html>
