@@ -1,6 +1,6 @@
 # Eat-moon
 
-[手机竖屏试玩《偷吃月亮》](https://moon-munch-kitten.mckenzie-ouyang.chatgpt.site)。帮小黑猫在限定口数内把月亮吃干净。
+[手机竖屏试玩《偷吃月亮》](https://mckenzieaaa.github.io/Eat-moon/)。帮小黑猫在限定口数内把月亮吃干净。
 
 ## 怎么玩
 
