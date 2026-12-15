@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#151841">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="description" content="小黑猫想尝尝月亮的味道。一口也别浪费。在限定口数内，把月亮的每个小角落都吃干净。">
+<meta name="description" content="月亮不停地跑，小黑猫追着咬。你能在 10 口内把整颗月亮吃干净吗？">
+<meta property="og:title" content="偷吃月亮">
+<meta property="og:description" content="月亮不停地跑，小黑猫追着咬。你能在 10 口内把整颗月亮吃干净吗？">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://moon-munch-kitten.mckenzie-ouyang.chatgpt.site">
 <title>偷吃月亮</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23272f77'/%3E%3Ccircle cx='32' cy='32' r='25' fill='%23ffdf80'/%3E%3Cpath fill='%23111a39' d='M10 47Q7 21 20 34Q31 31 36 34Q48 21 46 48Q45 58 28 58Q11 57 10 47Z'/%3E%3Cg fill='%23ffe99b'%3E%3Ccircle cx='21' cy='44' r='3'/%3E%3Ccircle cx='36' cy='44' r='3'/%3E%3C/g%3E%3C/svg%3E">
 <style>
@@ -30,10 +34,11 @@ h1 svg{width:100%;display:block}
 #world[data-scene="ready"][data-level="1"] h1{opacity:1;transform:translate(-50%,-50%);transition:opacity .55s ease-out,transform .55s ease-out}
 button{appearance:none;font:inherit;cursor:pointer;touch-action:manipulation;border:none;padding:0;color:inherit}
 button:focus-visible{outline:3px solid #ffd778;outline-offset:5px}
-#sound{pointer-events:auto;top:calc(var(--top) + var(--pad));right:calc(var(--pad) + env(safe-area-inset-right));width:clamp(44px,calc(var(--u) * 44),58px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#ffffff12;transition:transform .2s,background .2s;color:#fff9e9}
-#sound svg{width:50%}
+#sound,#share{--side:clamp(44px,calc(var(--u)*44),58px);--right:calc(var(--pad) + env(safe-area-inset-right));pointer-events:auto;top:calc(var(--top) + var(--pad));right:var(--right);width:var(--side);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#ffffff12;transition:transform .2s,background .2s;color:#fff9e9}
+#share{right:calc(var(--right) + var(--side) + 8px)}
+#sound svg,#share svg{width:50%}
 #sound[aria-pressed="true"] .off,#sound[aria-pressed="false"] .on{display:none}
-#sound:active{transform:scale(.9);background:#ffffff27}
+#sound:active,#share:active{transform:scale(.9);background:#ffffff27}
 #score{display:flex;align-items:baseline;gap:calc(var(--u) * 6);opacity:0;transition:opacity .2s ease-in-out,transform .35s ease-out;transform:translate(-50%,-70%) scale(.84);text-shadow:0 3px #201d6430}
 #score b{font:900 calc(50 * var(--u))/1 "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;font-variant-numeric:tabular-nums}
 #score span{font-weight:800;font-size:calc(22 * var(--u));color:#ffdf87}
@@ -51,7 +56,7 @@ button:focus-visible{outline:3px solid #ffd778;outline-offset:5px}
 #world:is([data-scene="won"],[data-scene="lost"]) #again:active{transform:translate(-50%,-43%) scale(.96);box-shadow:0 2px #db8f50;transition:.08s}
 .sr{border:0;clip-path:inset(50%);width:1px;height:1px;padding:0;overflow:hidden;white-space:nowrap}
 @media(prefers-reduced-motion:reduce){#hint svg{animation:none}#world *{transition-duration:0s!important}}
-@media(max-height:620px) and (orientation:portrait){#sound{top:calc(var(--top) + 5px);right:8px}}
+@media(max-height:660px) and (orientation:portrait){#sound,#share{--right:8px;top:calc(var(--top) + 5px)}}
 #world{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 #stage{pointer-events:auto;position:absolute;display:flex;align-items:center;gap:.5em;top:calc(var(--top) + var(--pad));left:calc(var(--pad) + env(safe-area-inset-left));height:clamp(44px,calc(44 * var(--u)),58px);padding:0 .88em;border-radius:60px;background:#ffffff12;font-size:clamp(14px,calc(var(--u)*15),20px);font-weight:650}
 #stage svg{width:1.15em;opacity:.95}
@@ -74,14 +79,24 @@ button:focus-visible{outline:3px solid #ffd778;outline-offset:5px}
 .rating .dim{color:#ffffff38}
 .rating .dim:empty{display:none}
 .rating svg{width:1.17em;height:1.17em}
-#picker{background:transparent;border:0;outline:none;padding:0;color:#fff6da;overflow:visible;max-width:none;max-height:none;--size:min(90vw,66vh,450px)}
-#picker::backdrop{background:#101131a6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-#picker section{border-radius:28px;padding:calc(var(--size)*.045);width:var(--size);background:linear-gradient(158deg,#353b87,#20245c);box-shadow:0 16px 80px #0d0c3747,inset 0 1px 1px #ffffff33}
-#picker header,#pages:not([hidden]){display:flex;align-items:center;justify-content:space-between}
-#picker header{margin:0 0 10px 6px}
-#pickTitle{font-size:clamp(19px,calc(var(--size)*.061),27px);margin:0;letter-spacing:.07em}
-#close{width:44px;height:44px;background:#ffffff11;border-radius:100%}
-#close svg{width:19px;vertical-align:middle}
+dialog{background:transparent;border:0;outline:none;padding:0;color:#fff6da;overflow:visible;max-width:none;max-height:none;--size:min(90vw,66vh,450px)}
+dialog::backdrop{background:#101131a6;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+dialog section{border-radius:28px;padding:calc(var(--size)*.045);width:var(--size);background:linear-gradient(158deg,#353b87,#20245c);box-shadow:0 16px 80px #0d0c3747,inset 0 1px 1px #ffffff33}
+dialog header,#pages:not([hidden]){display:flex;align-items:center;justify-content:space-between}
+dialog header{margin:0 0 10px 6px}
+dialog h2{font-size:clamp(19px,calc(var(--size)*.061),27px);margin:0;letter-spacing:.07em}
+dialog header button{width:44px;height:44px;background:#ffffff11;border-radius:100%}
+dialog header svg{width:19px;vertical-align:middle}
+#sharePanel{--size:min(88vw,328px);text-align:center}
+#sharePanel section{padding-bottom:20px}
+#gameQR{display:block;width:min(72%,42vh);height:auto;background:white;border-radius:15px;margin:0 auto;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default}
+#shareHint{font-size:15px;line-height:1.45;letter-spacing:.04em;margin:14px auto;color:#fff6dc}
+#shareActions{display:flex;gap:10px;justify-content:center;padding:0 5px}
+#shareActions button{min-height:46px;border-radius:32px;max-width:222px;flex:1;background:#ffdd82;font-weight:700;font-size:16px;color:#352a58}
+#shareActions button:active{transform:scale(.96)}
+#shareActions:has(#sendLink:not([hidden])) #copyLink{background:#ffffff18;color:#fff6dc}
+#gameLink{width:96%;font-size:16px;color:white;background:#141843;border:0;border-radius:9px;padding:9px;margin-bottom:10px;user-select:text;-webkit-user-select:text;touch-action:auto}
+@media(max-height:480px){#sharePanel section{padding:8px 14px 12px}#sharePanel header{margin-bottom:3px}#shareHint{margin:6px auto}#gameQR{width:min(43%,36vh)}#sharePanel:has(#gameLink:not([hidden])) #gameQR{display:none}}
 #tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--size)*.02)}
 #tiles button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:.76;border-radius:16px;background:#ffffff0d;font-size:clamp(13px,calc(var(--size)*.041),18px)}
 #tiles [aria-current]{background:#ffe08223;box-shadow:inset 0 0 0 1.5px #ffde87}
@@ -95,7 +110,7 @@ button:focus-visible{outline:3px solid #ffd778;outline-offset:5px}
 #pages{font-size:14px;margin-top:8px;color:#f8efde}
 #pages button{height:40px;padding:0 12px;background:none}
 #pages button:disabled{opacity:.32}
-@media(max-height:620px) and (orientation:portrait){#stage{top:calc(var(--top) + 5px);left:8px}}
+@media(max-height:660px) and (orientation:portrait){#stage{top:calc(var(--top) + 5px);left:8px}}
 @media(orientation:landscape) and (max-height:530px){#picker{--size:min(88vw,105vh)}#tiles{grid-template-columns:repeat(6,1fr)}#tiles button{aspect-ratio:.9}#picker section{padding:10px}#picker header{margin-bottom:5px}#pickTitle{font-size:17px}#close{width:36px;height:36px}}
 </style>
 
@@ -134,6 +149,11 @@ button:focus-visible{outline:3px solid #ffd778;outline-offset:5px}
       <circle cx="320" cy="4" r="2.8" fill="#fff7d4"/>
     </svg>
   </h1>
+  <button id="share" type="button" aria-label="分享游戏" aria-haspopup="dialog" title="分享游戏">
+    <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M8.5 7.2 13 2.7l4.5 4.5M13 3.4V16M7.3 11H6a2.5 2.5 0 0 0-2.5 2.5V21A2.5 2.5 0 0 0 6 23.5h14a2.5 2.5 0 0 0 2.5-2.5v-7.5A2.5 2.5 0 0 0 20 11h-1.3"/>
+    </svg>
+  </button>
   <button id="sound" type="button" aria-label="关闭声音" aria-pressed="true">
     <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M4.7 9.4H7L12.1 5Q13.6 3.8 13.6 5.9V20Q13.6 22.2 12.1 20.9L7 16.6H4.7Q3 16.6 3 15V11Q3 9.4 4.7 9.4Z"/>
@@ -168,6 +188,21 @@ button:focus-visible{outline:3px solid #ffd778;outline-offset:5px}
     </header>
     <div id="tiles"></div>
     <div id="pages" hidden><button id="prior">上一页</button><span id="range"></span><button id="next">下一页</button></div>
+  </section>
+</dialog>
+<dialog id="sharePanel" aria-labelledby="shareTitle">
+  <section>
+    <header>
+      <h2 id="shareTitle">偷吃月亮</h2>
+      <button id="closeShare" type="button" aria-label="关闭分享"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M4 4L16 16M4 16L16 4"/></svg></button>
+    </header>
+    <img id="gameQR" width="630" height="630" alt="扫码打开《偷吃月亮》" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAnYAAAJ2AQMAAADoml26AAAABlBMVEUZGUn///8K7C7KAAADGElEQVR42u3dSa6jMBAAUEscgCPl6jlSDvAlt8InuMoYJ+ruXR4blIHHzsI1Uep/PX4Kj8fj8Xg8Ho/H4/F4PB5v6JVw3J7fb8dSH+VWy1JrvT//+Sil1J+y/l7zCNcsPB6Pd+UtryXnKQxOG/Q8Tr/Fy3k8Hm/kPdoK1Y5tvfo9Nm9by9bX6rX/duPxeLxPvbZ67Q9C+yPTBu0sj8fj/Y23X7MJteYHof3L1515PB7vvdc/AR1svOWtO322f+PxeF/tpXjx8NLB6dP4M4/H+2YvHzkt9Uo9HY9Mz01Y3JK9zZ/zeLyv9lKUJoaGa41ChHL2m8fj8cZe9+dQT3Mkuvd48et0RH7Wy/0bj8fjtfXqJYRivFZPU+Oy1W4yjBfzeDxeSmbXkGzKFcBH2PieSm7upVXX8Hg83oW3pJhNaf9qpXnLKXN17Lem+XMej/flXr9eHWwr1EvPQ68i4XQvHo/Hq5P8dN8T2dJSx2lNRcKFx+PxZl4OBmc9RohLWK/6tYzH4/FGXlc6U0b57hKrg2MQ+SofxePxeKE1MjVb571Y7sfuOp94PB5v6rUnoOPnNRXZrC3RHZ+VKo/H4117bZjD+Zo8Ha8FefoEOY/H413st9auWKbWXEgT81Gx5YnH4/Gm3ql9oB/m0Oe7T2sZj8fjTed7tyqZ2vUs3cspOxXTUjwejzfdH100GnQTZFLL01W/AY/H4537sft5vrX/lEZa5U0Yj8fjlUk9TVivBoU0R0i5vaRgndfn8Hi8b/fiO036/VZsXWq9lCmQw+PxeJdel/au8UWQnbekIRB9yQ2Px+Nd1NPkeZv57QR5ZxYGhV/3R/F4PF49LVvl1KwUE1EXX/J4PN67953kIr44E/xecsnNZN4Dj8fjdTmnQQVNKquJYx8m8yN4PB4v1gOX87DeELMZTH8o/WuVeDwe750XJuDF11qvXffB4D0pPB6PN/ViM+SpOngYPebxeLyJF/ZbMUqTp1fFkuFHWMsqj8fjXXk5XtxvrQaJqKWLHvN4PN67eXj/dPB4PB6Px+PxeDwej8fj8TrvD3G8xGClGv5fAAAAAElFTkSuQmCC">
+    <p id="shareHint" aria-live="polite">扫码玩，看谁用的口数少</p>
+    <input id="gameLink" type="text" aria-label="游戏链接" readonly hidden>
+    <div id="shareActions">
+      <button type="button" id="copyLink">复制链接</button>
+      <button type="button" id="sendLink" hidden>分享给好友</button>
+    </div>
   </section>
 </dialog>
 <script>
@@ -1068,6 +1103,42 @@ function setupPicker(progress,current,onPick){
   return ()=>{page=Math.floor((current()-1)/CHAPTER);render();panel.showModal()};
 }
 
+// share.js
+// All copies point to the public game. Never share a visitor's query string,
+// saved moves or a local file path.
+function setupShare(pause,resume){
+  const $=id=>document.getElementById(id),panel=$('sharePanel');
+  const input=$('gameLink'),hint=$('shareHint'),initial=hint.textContent;
+  const url=document.querySelector('meta[property="og:url"]').content;
+  const data={title:document.title,text:'你能在 10 口内把月亮吃干净吗？',url};
+  input.value=url;
+  $('sendLink').hidden=typeof navigator.share!=='function';
+  $('share').onclick=()=>{
+    pause();hint.textContent=initial;input.hidden=true;
+    panel.showModal();
+  };
+  $('closeShare').onclick=()=>panel.close();
+  panel.addEventListener('click',e=>{if(e.target===panel)panel.close()});
+  panel.addEventListener('close',resume);
+  input.onclick=()=>input.select();
+  $('copyLink').onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(url);
+      input.hidden=true;hint.textContent='链接已复制，发给朋友吧';
+    }catch{
+      if(!panel.open)return;
+      input.hidden=false;input.focus();input.select();
+      hint.textContent='长按链接复制，或直接扫码';
+    }
+  };
+  $('sendLink').onclick=async()=>{
+    try{await navigator.share(data)}
+    catch(error){
+      if(error?.name!=='AbortError')hint.textContent='请复制链接，或直接扫码';
+    }
+  };
+}
+
 // game.js
 const $=name=>document.getElementById(name),world=$('world'),canvas=$('game');
 const g=canvas.getContext('2d'),back=$('sky').getContext('2d',{alpha:false});
@@ -1078,7 +1149,7 @@ let level=levelFor(progress.current),moon=new Board(level);
 for(const mark of progress.marks)moon.take(mark);
 if(moon.status!=='playing')moon=new Board(level);
 let L,motion=0,t=0,scene=moon.shots?'playing':'ready',hits=0;
-let aim=null,grip=null,flight=null,queued=null;
+let cursor=null,aim=null,grip=null,flight=null,queued=null;
 let notice='',noticeTime=0;
 let particles=[],landAge=8,hitAge=3,finishAge=0,finish=null,born=10,prev=0;
 function layout(){
@@ -1101,17 +1172,14 @@ function layout(){
   }
   if(old){
     const dy=my-old.my;
-    for(const a of [aim,flight,queued,finish])if(a)a.y+=dy;
+    for(const a of [cursor,aim,flight,queued,finish])if(a)a.y+=dy;
     if(grip){grip=null;setAim(null);}
     particles=[];
   }
   sky(back,L);bakeMoon(moon);render();
 }
 function moonPose(){
-  const p=poseAt(level,motion,L.my,reduce);
-  if(scene==='ready'&&level.number===1&&!reduce)p.y+=3*Math.sin(t*1.52);
-  if(flight?.pose&&!flight.bitten)return {...flight.pose,y:flight.pose.y+L.my};
-  return p;
+  return poseAt(level,motion,L.my,reduce);
 }
 function showScene(next){
   scene=next;world.dataset.scene=next;
@@ -1152,28 +1220,31 @@ $('stage').onclick=()=>{
   if(flight&&playable()&&!flight.bitten)return;
   cancel();queued=null;showPicker();
 };
-$('picker').addEventListener('close',()=>{prev=0;canvas.focus({preventScroll:true})});
+function resume(){prev=0;canvas.focus({preventScroll:true})}
+$('picker').addEventListener('close',resume);
+setupShare(()=>cancel(),resume);
 function updateSound(){
   $('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'关闭声音':'打开声音');
 }
 $('sound').addEventListener('click',()=>{toggle();updateSound();$('sound').blur()});
 $('again').addEventListener('click',()=>{unlock();reset()});
 function playable(){return scene==='ready'||scene==='playing'}
+function inMenu(){return $('picker').open||$('sharePanel').open}
 function setAim(a){
-  aim=a;
+  cursor=a;
+  aim=cursor?target(cursor.x,cursor.y):null;
   world.classList.toggle('aiming',!!a);
 }
 function point(e){
   const rect=canvas.getBoundingClientRect();
   return {x:(e.clientX-rect.left-rect.width/2)/L.unit,y:(e.clientY-rect.top)/L.unit}
 }
-function target(x,y){
-  const m=moonPose();
+function target(x,y,m=moonPose()){
   const dx=x-m.x,dy=y-m.y,k=Math.min(1,(level.extent+4)/Math.max(1,Math.hypot(dx,dy)));
   return {x:clamp(m.x+dx*k,-L.w/2+14,L.w/2-14),y:m.y+dy*k};
 }
 function accepting(){
-  return playable()&&!$('picker').open&&!queued&&(!flight||(flight.bitten&&moon.moves>0));
+  return playable()&&!inMenu()&&!queued&&(!flight||(flight.bitten&&moon.moves>0));
 }
 function drag(e){
   if(!grip||e.pointerId!==grip.id||!playable())return;
@@ -1187,8 +1258,8 @@ function drag(e){
     const v=clamp((p.y-upper)/(a.y-upper));
     const y=dy>=0 ? grip.oy+dy : p.y<=upper ? p.y : mix(upper,grip.oy,v**1.65);
     const x=mix(p.x,grip.ox+(p.x-a.x)*1.14,v);
-    setAim(target(x,y));
-  }else setAim(target(p.x,p.y));
+    setAim({x,y});
+  }else setAim(p);
 }
 canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0||grip||!accepting())return;
@@ -1211,9 +1282,9 @@ function cancel(e){
 }
 for(const ev of ['pointercancel','lostpointercapture'])canvas.addEventListener(ev,cancel);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-window.addEventListener('blur',()=>{cancel();queued=null;});
+window.addEventListener('blur',()=>{cancel();if(!inMenu())queued=null;});
 window.addEventListener('keydown',e=>{
-  if(e.target instanceof HTMLButtonElement||grip||$('picker').open)return;
+  if(e.target instanceof HTMLButtonElement||grip||inMenu())return;
   if(e.key==='Escape'){cancel();return}
   if(['Enter',' '].includes(e.key)){
     e.preventDefault();if(e.repeat)return;
@@ -1226,13 +1297,13 @@ window.addEventListener('keydown',e=>{
   const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
   if(dir&&accepting()){
     e.preventDefault();
-    const a=aim||moonPose();setAim(target(a.x+dir[0]*15,a.y+dir[1]*15));
+    const a=aim||moonPose();setAim({x:a.x+dir[0]*15,y:a.y+dir[1]*15});
   }
 });
 function release(){
   if(!accepting()||!aim)return;
-  const p=aim,m=moonPose();
-  p.pose={...m,y:m.y-L.my};
+  // Save the exact patch under the guide, not the moon's screen position.
+  const p={...aim,mark:moon.local(aim.x,aim.y,moonPose())};
   setAim(null);
   if(flight){queued=p;return}
   launch(p);
@@ -1264,9 +1335,7 @@ function burst(x,y,amount,speed){
 }
 function bite(){
   const p=flight,m=moonPose();
-  // Keep the exact pose from the release until the teeth close. In particular
-  // the last sliver cannot slide out of the preview during the jump.
-  const result=moon.take(moon.local(p.x,p.y,m));
+  const result=moon.take(p.mark);
   p.bitten=true;
   checkpoint(progress,moon);
   if(result.hit){
@@ -1310,8 +1379,15 @@ function landed(){
 function advance(dt){
   t+=dt;born+=dt;hitAge+=dt;landAge+=dt;
   if(noticeTime>0){noticeTime-=dt;if(noticeTime<=0)tip()}
-  if(scene==='playing'&&moon.moves>0&&!aim&&!queued&&(!flight||flight.bitten))motion+=dt;
-  if(scene==='ready'&&level.number>1&&!aim)motion+=dt*.48;
+  if(playable()){
+    // A fixed finger lets the moon slide underneath it. After release, the
+    // kitten follows the chosen patch, even if this is the next jump in line.
+    motion+=dt;
+    const m=moonPose();
+    if(cursor)aim=target(cursor.x,cursor.y,m);
+    if(queued)Object.assign(queued,moon.world(queued.mark,m));
+    if(flight&&flight.time<UP+BITE)Object.assign(flight,moon.world(flight.mark,m));
+  }
   if(flight&&playable()){
     flight.time+=dt;
     if(flight.time>=UP&&!flight.bitten)bite();
@@ -1431,7 +1507,7 @@ function render(){
 function loop(now){
   const dt=prev?Math.min(.12,(now-prev)/1000):0;
   prev=now;
-  if(!document.hidden&&!$('picker').open){
+  if(!document.hidden&&!inMenu()){
     let remaining=dt;
     while(remaining>.025){advance(.025);remaining-=.025}
     advance(remaining);render();

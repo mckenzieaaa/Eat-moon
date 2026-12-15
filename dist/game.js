@@ -4,6 +4,7 @@ import {changeFlavor,tones} from './palette.js';
 import {Board} from './board.js';
 import {levelFor,poseAt} from './levels.js';
 import {loadProgress,checkpoint,setupPicker,rating} from './progress.js';
+import {setupShare} from './share.js';
 import {RADIUS,bakeMoon,showMoon} from './moon.js';
 import {kitten} from './kitten.js';
 import {unlock,sfx,sound,toggle,read,save} from './audio.js';
@@ -17,7 +18,7 @@ let level=levelFor(progress.current),moon=new Board(level);
 for(const mark of progress.marks)moon.take(mark);
 if(moon.status!=='playing')moon=new Board(level);
 let L,motion=0,t=0,scene=moon.shots?'playing':'ready',hits=0;
-let aim=null,grip=null,flight=null,queued=null;
+let cursor=null,aim=null,grip=null,flight=null,queued=null;
 let notice='',noticeTime=0;
 let particles=[],landAge=8,hitAge=3,finishAge=0,finish=null,born=10,prev=0;
 function layout(){
@@ -40,17 +41,14 @@ function layout(){
   }
   if(old){
     const dy=my-old.my;
-    for(const a of [aim,flight,queued,finish])if(a)a.y+=dy;
+    for(const a of [cursor,aim,flight,queued,finish])if(a)a.y+=dy;
     if(grip){grip=null;setAim(null);}
     particles=[];
   }
   sky(back,L);bakeMoon(moon);render();
 }
 function moonPose(){
-  const p=poseAt(level,motion,L.my,reduce);
-  if(scene==='ready'&&level.number===1&&!reduce)p.y+=3*Math.sin(t*1.52);
-  if(flight?.pose&&!flight.bitten)return {...flight.pose,y:flight.pose.y+L.my};
-  return p;
+  return poseAt(level,motion,L.my,reduce);
 }
 function showScene(next){
   scene=next;world.dataset.scene=next;
@@ -91,28 +89,31 @@ $('stage').onclick=()=>{
   if(flight&&playable()&&!flight.bitten)return;
   cancel();queued=null;showPicker();
 };
-$('picker').addEventListener('close',()=>{prev=0;canvas.focus({preventScroll:true})});
+function resume(){prev=0;canvas.focus({preventScroll:true})}
+$('picker').addEventListener('close',resume);
+setupShare(()=>cancel(),resume);
 function updateSound(){
   $('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'关闭声音':'打开声音');
 }
 $('sound').addEventListener('click',()=>{toggle();updateSound();$('sound').blur()});
 $('again').addEventListener('click',()=>{unlock();reset()});
 function playable(){return scene==='ready'||scene==='playing'}
+function inMenu(){return $('picker').open||$('sharePanel').open}
 function setAim(a){
-  aim=a;
+  cursor=a;
+  aim=cursor?target(cursor.x,cursor.y):null;
   world.classList.toggle('aiming',!!a);
 }
 function point(e){
   const rect=canvas.getBoundingClientRect();
   return {x:(e.clientX-rect.left-rect.width/2)/L.unit,y:(e.clientY-rect.top)/L.unit}
 }
-function target(x,y){
-  const m=moonPose();
+function target(x,y,m=moonPose()){
   const dx=x-m.x,dy=y-m.y,k=Math.min(1,(level.extent+4)/Math.max(1,Math.hypot(dx,dy)));
   return {x:clamp(m.x+dx*k,-L.w/2+14,L.w/2-14),y:m.y+dy*k};
 }
 function accepting(){
-  return playable()&&!$('picker').open&&!queued&&(!flight||(flight.bitten&&moon.moves>0));
+  return playable()&&!inMenu()&&!queued&&(!flight||(flight.bitten&&moon.moves>0));
 }
 function drag(e){
   if(!grip||e.pointerId!==grip.id||!playable())return;
@@ -126,8 +127,8 @@ function drag(e){
     const v=clamp((p.y-upper)/(a.y-upper));
     const y=dy>=0 ? grip.oy+dy : p.y<=upper ? p.y : mix(upper,grip.oy,v**1.65);
     const x=mix(p.x,grip.ox+(p.x-a.x)*1.14,v);
-    setAim(target(x,y));
-  }else setAim(target(p.x,p.y));
+    setAim({x,y});
+  }else setAim(p);
 }
 canvas.addEventListener('pointerdown',e=>{
   if(e.button!==0||grip||!accepting())return;
@@ -150,9 +151,9 @@ function cancel(e){
 }
 for(const ev of ['pointercancel','lostpointercapture'])canvas.addEventListener(ev,cancel);
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
-window.addEventListener('blur',()=>{cancel();queued=null;});
+window.addEventListener('blur',()=>{cancel();if(!inMenu())queued=null;});
 window.addEventListener('keydown',e=>{
-  if(e.target instanceof HTMLButtonElement||grip||$('picker').open)return;
+  if(e.target instanceof HTMLButtonElement||grip||inMenu())return;
   if(e.key==='Escape'){cancel();return}
   if(['Enter',' '].includes(e.key)){
     e.preventDefault();if(e.repeat)return;
@@ -165,13 +166,13 @@ window.addEventListener('keydown',e=>{
   const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowDown:[0,1],ArrowUp:[0,-1]}[e.key];
   if(dir&&accepting()){
     e.preventDefault();
-    const a=aim||moonPose();setAim(target(a.x+dir[0]*15,a.y+dir[1]*15));
+    const a=aim||moonPose();setAim({x:a.x+dir[0]*15,y:a.y+dir[1]*15});
   }
 });
 function release(){
   if(!accepting()||!aim)return;
-  const p=aim,m=moonPose();
-  p.pose={...m,y:m.y-L.my};
+  // Save the exact patch under the guide, not the moon's screen position.
+  const p={...aim,mark:moon.local(aim.x,aim.y,moonPose())};
   setAim(null);
   if(flight){queued=p;return}
   launch(p);
@@ -203,9 +204,7 @@ function burst(x,y,amount,speed){
 }
 function bite(){
   const p=flight,m=moonPose();
-  // Keep the exact pose from the release until the teeth close. In particular
-  // the last sliver cannot slide out of the preview during the jump.
-  const result=moon.take(moon.local(p.x,p.y,m));
+  const result=moon.take(p.mark);
   p.bitten=true;
   checkpoint(progress,moon);
   if(result.hit){
@@ -249,8 +248,15 @@ function landed(){
 function advance(dt){
   t+=dt;born+=dt;hitAge+=dt;landAge+=dt;
   if(noticeTime>0){noticeTime-=dt;if(noticeTime<=0)tip()}
-  if(scene==='playing'&&moon.moves>0&&!aim&&!queued&&(!flight||flight.bitten))motion+=dt;
-  if(scene==='ready'&&level.number>1&&!aim)motion+=dt*.48;
+  if(playable()){
+    // A fixed finger lets the moon slide underneath it. After release, the
+    // kitten follows the chosen patch, even if this is the next jump in line.
+    motion+=dt;
+    const m=moonPose();
+    if(cursor)aim=target(cursor.x,cursor.y,m);
+    if(queued)Object.assign(queued,moon.world(queued.mark,m));
+    if(flight&&flight.time<UP+BITE)Object.assign(flight,moon.world(flight.mark,m));
+  }
   if(flight&&playable()){
     flight.time+=dt;
     if(flight.time>=UP&&!flight.bitten)bite();
@@ -370,7 +376,7 @@ function render(){
 function loop(now){
   const dt=prev?Math.min(.12,(now-prev)/1000):0;
   prev=now;
-  if(!document.hidden&&!$('picker').open){
+  if(!document.hidden&&!inMenu()){
     let remaining=dt;
     while(remaining>.025){advance(.025);remaining-=.025}
     advance(remaining);render();
