@@ -112,6 +112,10 @@ dialog header svg{width:19px;vertical-align:middle}
 #pages button:disabled{opacity:.32}
 @media(max-height:660px) and (orientation:portrait){#stage{top:calc(var(--top) + 5px);left:8px}}
 @media(orientation:landscape) and (max-height:530px){#picker{--size:min(88vw,105vh)}#tiles{grid-template-columns:repeat(6,1fr)}#tiles button{aspect-ratio:.9}#picker section{padding:10px}#picker header{margin-bottom:5px}#pickTitle{font-size:17px}#close{width:36px;height:36px}}
+#nightRun{pointer-events:auto;top:calc(var(--top) + var(--pad));height:clamp(44px,calc(var(--u)*44),58px);left:50%;transform:translateX(-50%);background:#ffdf87;color:#32254f;padding:0 .94em;border-radius:40px;font-size:clamp(13px,calc(var(--u)*14),18px);font-weight:800;white-space:nowrap;box-shadow:0 3px 0 #d68e57}
+#nightRun:active{transform:translate(-50%,2px)}
+@media(max-height:660px) and (orientation:portrait){#nightRun{top:calc(var(--top) + 5px);height:40px}}
+@media(max-width:364px){#nightRun{padding:0 .65em}#stage{padding:0 .6em}}
 </style>
 
 </head>
@@ -149,6 +153,7 @@ dialog header svg{width:19px;vertical-align:middle}
       <circle cx="320" cy="4" r="2.8" fill="#fff7d4"/>
     </svg>
   </h1>
+  <button id="nightRun" type="button" onclick="location.assign('https://mckenzieaaa.github.io/Eat-moon/night/')">✦　月下夜游</button>
   <button id="share" type="button" aria-label="分享游戏" aria-haspopup="dialog" title="分享游戏">
     <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M8.5 7.2 13 2.7l4.5 4.5M13 3.4V16M7.3 11H6a2.5 2.5 0 0 0-2.5 2.5V21A2.5 2.5 0 0 0 6 23.5h14a2.5 2.5 0 0 0 2.5-2.5v-7.5A2.5 2.5 0 0 0 20 11h-1.3"/>
@@ -464,9 +469,15 @@ class Board{
   take(mark){
     if(this.status!=='playing')return null;
     this.shots++;
+    const result=this.cut(mark);
+    if(result.hit)this.findSpecks();
+    return result;
+  }
+  // A night turn may contain multiple cuts, but still costs only one bite.
+  cut(mark,stamp=this.stamp){
     const x=Math.round(mark.x*RES),y=Math.round(mark.y*RES);
     const crumbs=[];let removed=0;
-    for(const [v,l,r] of this.stamp.rows){
+    for(const [v,l,r] of stamp.rows){
       const row=C+y+v;
       if(row<0||row>=N)continue;
       const start=Math.max(0,C+x+l),end=Math.min(N,C+x+r);
@@ -478,7 +489,6 @@ class Board{
     }
     this.remaining-=removed;
     this.marks.push({x:x/RES,y:y/RES});
-    if(removed)this.findSpecks();
     return {hit:removed>0,removed,portion:removed/this.initial,crumbs};
   }
   findSpecks(){
@@ -742,8 +752,8 @@ function bakeMoon(moon){
   mask.globalCompositeOperation='source-in';
   mask.drawImage(texture,-HALF,-HALF,SIZE,SIZE);
   mask.globalCompositeOperation='source-atop';
-  for(const p of moon.marks)notch(mask,moon.stamp,p,3.8,tone(1,'#fff1a1'));
-  for(const p of moon.marks)notch(mask,moon.stamp,p,2.6,tone(5,'#f7ad51'));
+  for(const p of moon.marks)notch(mask,p.stamp||moon.stamp,p,3.8,tone(1,'#fff1a1'));
+  for(const p of moon.marks)notch(mask,p.stamp||moon.stamp,p,2.6,tone(5,'#f7ad51'));
   mask.globalCompositeOperation='source-over';
   if(moon.remaining){
     halo.clearRect(0,0,240,240);
@@ -766,10 +776,12 @@ function showMoon(g,moon,m,t,offset,aim,lost=false){
   }
   g.drawImage(mask.canvas,-HALF,-HALF,SIZE,SIZE);
   if(aim) {
-    const p=moon.local(aim.x,aim.y,m);
-    p.x=Math.round(p.x*RES)/RES;p.y=Math.round(p.y*RES)/RES;
     preview.clearRect(-HALF,-HALF,SIZE,SIZE);
-    notch(preview,moon.stamp,p,0,'#fffce2');
+    for(const point of aim.cuts||[moon.local(aim.x,aim.y,m)]){
+      const p={...point};
+      p.x=Math.round(p.x*RES)/RES;p.y=Math.round(p.y*RES)/RES;
+      notch(preview,p.stamp||moon.stamp,p,0,'#fffce2');
+    }
     preview.globalCompositeOperation='destination-in';
     preview.drawImage(mask.canvas,-HALF,-HALF,SIZE,SIZE);
     preview.globalCompositeOperation='source-over';

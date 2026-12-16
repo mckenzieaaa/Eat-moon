@@ -77,8 +77,8 @@ export function bakeMoon(moon){
   mask.globalCompositeOperation='source-in';
   mask.drawImage(texture,-HALF,-HALF,SIZE,SIZE);
   mask.globalCompositeOperation='source-atop';
-  for(const p of moon.marks)notch(mask,moon.stamp,p,3.8,tone(1,'#fff1a1'));
-  for(const p of moon.marks)notch(mask,moon.stamp,p,2.6,tone(5,'#f7ad51'));
+  for(const p of moon.marks)notch(mask,p.stamp||moon.stamp,p,3.8,tone(1,'#fff1a1'));
+  for(const p of moon.marks)notch(mask,p.stamp||moon.stamp,p,2.6,tone(5,'#f7ad51'));
   mask.globalCompositeOperation='source-over';
   if(moon.remaining){
     halo.clearRect(0,0,240,240);
@@ -101,10 +101,12 @@ export function showMoon(g,moon,m,t,offset,aim,lost=false){
   }
   g.drawImage(mask.canvas,-HALF,-HALF,SIZE,SIZE);
   if(aim) {
-    const p=moon.local(aim.x,aim.y,m);
-    p.x=Math.round(p.x*RES)/RES;p.y=Math.round(p.y*RES)/RES;
     preview.clearRect(-HALF,-HALF,SIZE,SIZE);
-    notch(preview,moon.stamp,p,0,'#fffce2');
+    for(const point of aim.cuts||[moon.local(aim.x,aim.y,m)]){
+      const p={...point};
+      p.x=Math.round(p.x*RES)/RES;p.y=Math.round(p.y*RES)/RES;
+      notch(preview,p.stamp||moon.stamp,p,0,'#fffce2');
+    }
     preview.globalCompositeOperation='destination-in';
     preview.drawImage(mask.canvas,-HALF,-HALF,SIZE,SIZE);
     preview.globalCompositeOperation='source-over';

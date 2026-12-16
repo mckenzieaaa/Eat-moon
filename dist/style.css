@@ -97,3 +97,7 @@ dialog header svg{width:19px;vertical-align:middle}
 #pages button:disabled{opacity:.32}
 @media(max-height:660px) and (orientation:portrait){#stage{top:calc(var(--top) + 5px);left:8px}}
 @media(orientation:landscape) and (max-height:530px){#picker{--size:min(88vw,105vh)}#tiles{grid-template-columns:repeat(6,1fr)}#tiles button{aspect-ratio:.9}#picker section{padding:10px}#picker header{margin-bottom:5px}#pickTitle{font-size:17px}#close{width:36px;height:36px}}
+#nightRun{pointer-events:auto;top:calc(var(--top) + var(--pad));height:clamp(44px,calc(var(--u)*44),58px);left:50%;transform:translateX(-50%);background:#ffdf87;color:#32254f;padding:0 .94em;border-radius:40px;font-size:clamp(13px,calc(var(--u)*14),18px);font-weight:800;white-space:nowrap;box-shadow:0 3px 0 #d68e57}
+#nightRun:active{transform:translate(-50%,2px)}
+@media(max-height:660px) and (orientation:portrait){#nightRun{top:calc(var(--top) + 5px);height:40px}}
+@media(max-width:364px){#nightRun{padding:0 .65em}#stage{padding:0 .6em}}

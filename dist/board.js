@@ -73,9 +73,15 @@ export class Board{
   take(mark){
     if(this.status!=='playing')return null;
     this.shots++;
+    const result=this.cut(mark);
+    if(result.hit)this.findSpecks();
+    return result;
+  }
+  // A night turn may contain multiple cuts, but still costs only one bite.
+  cut(mark,stamp=this.stamp){
     const x=Math.round(mark.x*RES),y=Math.round(mark.y*RES);
     const crumbs=[];let removed=0;
-    for(const [v,l,r] of this.stamp.rows){
+    for(const [v,l,r] of stamp.rows){
       const row=C+y+v;
       if(row<0||row>=N)continue;
       const start=Math.max(0,C+x+l),end=Math.min(N,C+x+r);
@@ -87,7 +93,6 @@ export class Board{
     }
     this.remaining-=removed;
     this.marks.push({x:x/RES,y:y/RES});
-    if(removed)this.findSpecks();
     return {hit:removed>0,removed,portion:removed/this.initial,crumbs};
   }
   findSpecks(){

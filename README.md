@@ -1,5 +1,7 @@
 # Eat-moon
 
+[试玩肉鸽模式《月下夜游》](https://mckenzieaaa.github.io/Eat-moon/night/)。每局 3 颗心、8 轮挑战，从 20 种能力中搭配出 9 种组合。最后一轮的光环与月王真身共用口数。进度保存在当前浏览器，与经典模式分开。可用游戏内二维码分享。运行 `node tests/night.mjs` 测试整局流程。
+
 [手机竖屏试玩《偷吃月亮》](https://mckenzieaaa.github.io/Eat-moon/)。帮小黑猫在限定口数内把月亮吃干净。
 
 ## 怎么玩

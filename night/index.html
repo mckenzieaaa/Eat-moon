@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#141436">
+<title>月下夜游 · 偷吃月亮</title>
+<meta name="description" content="八轮月亮，二十种能力。带上影子猫，在天亮前吃掉月王！">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell" data-mode="home">
+<canvas id="base"></canvas><canvas id="stage" tabindex="0" aria-label="按住拖动瞄准，松开咬一口"></canvas>
+<div id="safe">
+<nav><a href="../" id="classic">‹　经典模式</a><button id="bag">能力</button><div class="spacer"></div><div id="hearts"></div><button id="audio" aria-label="声音"></button></nav>
+<section id="home">
+<div class="logo"><div class="eyebrow">偷 吃 月 亮</div><h1>月下夜游</h1><p>选能力，吃光八轮月亮</p></div>
+<button id="resetHome" hidden>重新出发</button><div class="launch"><button class="primary" id="start">开启夜游</button>
+<div class="links"><button id="book">能力图鉴</button><i></i><button id="share">分享夜游</button></div></div>
+</section>
+<section id="play">
+<div id="hud"><div id="phase"></div><div id="rail"></div><div id="bites"></div></div>
+<div id="notice" role="status"></div>
+<div id="foot"><button id="chips" aria-label="查看本局能力"></button><div id="guide"></div></div>
+<button id="rewind" hidden>↶ 回溯</button>
+</section>
+<section id="draft">
+<div id="draftTop"><div id="draftLabel" class="eyebrow"></div><h2 id="draftTitle"></h2><p id="forecast"></p></div>
+<div id="cards"></div><button id="shuffle"></button>
+</section>
+<section id="result" aria-live="polite"></section>
+</div>
+</div>
+<dialog id="panel"><header><h3 id="panelTitle"></h3><button id="close" aria-label="关闭">×</button></header><div id="inside"></div></dialog>
+<script type="module" src="game.js"></script>
+</body></html>
