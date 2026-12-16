@@ -106,3 +106,4 @@ h3{font-size:19px}
 .card small{text-wrap:pretty}
 .card.linked small{line-height:1.26;font-size:clamp(12px,calc(var(--u)*13.5),16px)}
 @media (max-width:340px){.card.linked .icon{width:16%}.card .copy{letter-spacing:-.025em}.linked strong{margin-bottom:2px}}
+#hunt{color:#ffdc89;background:#392d59}#shell:not([data-mode=home]) #hunt,#shell:has(#resetHome:not([hidden])) #classic{display:none}#shell[data-mode=result] #classic{display:flex}
