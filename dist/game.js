@@ -1,3 +1,4 @@
+import {reward} from './home.js';
 import {TAU,rand,clamp,smooth,mix,ease,disc,oval,star,grain,glow} from './art.js';
 import {sky,starlight,seat,aura} from './sky.js';
 import {changeFlavor,tones} from './palette.js';
@@ -217,6 +218,7 @@ function bite(){
   noticeTime=result.hit?0:1.2;
   // Test the empty board first: clearing the last cell on turn zero wins.
   if(moon.status==='won'){
+    reward('classic',1,level.number);
     showScene('finish');finishAge=0;cancel();queued=null;
     finish={x:p.x,y:p.y};
     $('message').textContent=level.number===1?'今晚，猫成了月亮':level.name+'吃光啦';

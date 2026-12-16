@@ -113,3 +113,6 @@ h3{font-size:19px}
 #rail i:nth-child(3n):not(.now){border-radius:2px;transform:rotate(45deg) scale(1.2);outline:1px solid #ffdb8a}
 #chips .icon{width:min(9vw,calc(32 * var(--u)))}
 #guide{letter-spacing:0}
+
+#shell[data-mode=play] #classic,#shell[data-mode=draft] #classic{display:flex;padding:0 10px}
+nav{gap:6px}#bag{padding:0 10px}#hearts{gap:2px}

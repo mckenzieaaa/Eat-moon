@@ -6,7 +6,7 @@ import {Board,biteStamp} from '../dist/board.js';
 import {levelFor,poseAt} from '../dist/levels.js';
 import {showMoon,bakeMoon} from '../dist/moon.js';
 import {unlock,sfx} from '../dist/audio.js';
-import {plan} from './run.js';
+import {plan} from './run.js?v=3';
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rise=.32,chew=.093,total=.706;

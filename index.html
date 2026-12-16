@@ -153,7 +153,7 @@ dialog header svg{width:19px;vertical-align:middle}
       <circle cx="320" cy="4" r="2.8" fill="#fff7d4"/>
     </svg>
   </h1>
-  <button id="nightRun" type="button" onclick="location.assign('https://mckenzieaaa.github.io/Eat-moon/night/')">✦　月下夜游</button>
+  <button id="nightRun" type="button" onclick="location.assign('https://mckenzieaaa.github.io/Eat-moon/home/')">✦　星星小屋</button>
   <button id="share" type="button" aria-label="分享游戏" aria-haspopup="dialog" title="分享游戏">
     <svg viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M8.5 7.2 13 2.7l4.5 4.5M13 3.4V16M7.3 11H6a2.5 2.5 0 0 0-2.5 2.5V21A2.5 2.5 0 0 0 6 23.5h14a2.5 2.5 0 0 0 2.5-2.5v-7.5A2.5 2.5 0 0 0 20 11h-1.3"/>
@@ -1047,6 +1047,37 @@ function sfx(event,n=0){
   }
 }
 
+// home.js
+const rooms=[
+ ['窗景','蓝莓夜','蜜桃暮色','薄荷极光'],
+ ['软垫','云朵白','草莓奶昔','抹茶布丁'],
+ ['吊灯','小星星','琥珀月','水母灯'],
+ ['盆栽','绿豆芽','铃兰','星星树'],
+ ['猫咪','小黑猫','月光猫','小王冠']
+];
+function cottage(){
+ let data;
+ try{data=JSON.parse(read('cottage.v1','null'))}catch{}
+ return {stars:6,owned:[],wear:[0,0,0,0,0],best:{},...data};
+}
+function reward(game,amount,score){
+ const h=cottage();
+ h.stars+=amount;
+ h.best[game]=Math.max(h.best[game]||0,score);
+ save('cottage.v1',JSON.stringify(h));
+ return h;
+}
+function decorate(i,j){
+ const h=cottage(),key=i+'-'+j;
+ if(!rooms[i]?.[j+1]||![0,1,2].includes(j))return;
+ if(j&&!h.owned.includes(key)){
+  const cost=j*(i===4?10:5);
+  if(h.stars<cost)return;
+  h.stars-=cost;h.owned.push(key)
+ }
+ h.wear[i]=j;save('cottage.v1',JSON.stringify(h));return h
+}
+
 // progress.js
 const KEY='journey.2';
 
@@ -1360,6 +1391,7 @@ function bite(){
   noticeTime=result.hit?0:1.2;
   // Test the empty board first: clearing the last cell on turn zero wins.
   if(moon.status==='won'){
+    reward('classic',1,level.number);
     showScene('finish');finishAge=0;cancel();queued=null;
     finish={x:p.x,y:p.y};
     $('message').textContent=level.number===1?'今晚，猫成了月亮':level.name+'吃光啦';

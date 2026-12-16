@@ -1,3 +1,4 @@
+import {reward} from '../dist/home.js';
 import {powers,combos,active,links,fresh,reroll,pick,spec,remaining,rewinds,restore,play,rewind,advanceRun} from './run.js';
 import {icon,svg} from './icons.js';
 import {qr} from './qr.js';
@@ -90,6 +91,10 @@ function contact(mark){
  const action=play(run,board,mark);
  if(!action)return;
  if(run.screen==='clear'||run.screen==='won')stats.best=Math.max(stats.best,run.stars);
+ if(['clear','won'].includes(run.screen)){
+  run.dust=run.round===8?4:1;
+  reward('night',run.dust,run.round);
+ }
  if(run.screen==='won')stats.wins++;
  saveAll();hud();
  if(action.hit){
@@ -118,7 +123,7 @@ function result(){
  const panel=$('result');
  let title=win?'天亮啦，满载而归':clear?spec(run).name+'吃光啦':empty?'还差一点点':'今晚先回家吧';
  const sub=win||state==='lost'?'吃光 '+(win?8:run.round-1)+' 轮　·　★ '+run.stars+' / 24　·　共 '+run.used+' 口':
- clear?'第 '+run.round+' 轮　·　剩 '+remaining(run)+' 口　·　累计 ★ '+run.stars:
+ clear?'第 '+run.round+' 轮　·　剩 '+remaining(run)+' 口　·　小屋 ✦ +'+(run.dust||0):
  run.round===8&&!run.phase&&!restore(run).remaining?'光环吃完了，月王还在':'第 '+run.round+' 轮　·　口数用完啦';
  panel.innerHTML='<div class="resultTop"><div class="eyebrow">'+(win||state==='lost'?'本局结算':'月 下 夜 游')+'</div><h2>'+title+'</h2><p>'+sub+'</p>'+
  (clear?'<div class="bigStars">'+'★'.repeat(run.earned)+'<span>'+'★'.repeat(3-run.earned)+'</span></div>':

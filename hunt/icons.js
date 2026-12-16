@@ -1,4 +1,4 @@
-import {powers} from './run.js';
+import {powers} from './run.js?v=3';
 const shapes={
  cats:'M5 15Q1 11 4 2L10 6H15L20 2L21 11Q21 17 15 17M8 10v1m6-1v1 M10 16L11 10L16 14L21 13L26 10L27 18Q26 27 16 25Q10 24 10 16M15 18v1m7-1v1',
  big:'M9 5H3v6m22 0V5h-6M3 17v6h6m10 0h6v-6M8 14a6 6 0 1 0 12 0a6 6 0 1 0-12 0',

@@ -4,7 +4,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {Script} from 'node:vm';
 const root=new URL('../',import.meta.url);
 const read=name=>readFileSync(new URL('dist/'+name,root),'utf8');
-const order=['art','levels','board','palette','sky','moon','kitten','audio','progress','share','game'];
+const order=['art','levels','board','palette','sky','moon','kitten','audio','home','progress','share','game'];
 const code=order.map(name=>{
   let code=read(name+'.js').replace(/^import .*?;\s*$/gm,'').replace(/^export /gm,'');
   if(name==='levels')code='const {levelFor,poseAt,CHAPTER}=(()=>{\n'+code+'\nreturn {levelFor,poseAt,CHAPTER};\n})();';

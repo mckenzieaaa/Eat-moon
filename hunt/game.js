@@ -1,8 +1,9 @@
-import {drafts,powers,combos,active,links,fresh,reroll,pick,spec,remaining,rewinds,restore,play,rewind,advanceRun} from './run.js';
-import {icon,svg} from './icons.js';
+import {reward} from '../dist/home.js';
+import {drafts,powers,combos,active,links,fresh,reroll,pick,spec,remaining,rewinds,restore,play,rewind,advanceRun} from './run.js?v=3';
+import {icon,svg} from './icons.js?v=3';
 import {qr} from './qr.js';
 import {read,save,unlock,sound,sfx,toggle} from '../dist/audio.js';
-import {createView} from './view.js';
+import {createView} from './view.js?v=3';
 
 const $=id=>document.getElementById(id);
 const panel=$('panel'),inside=$('inside'),shell=$('shell');
@@ -87,7 +88,7 @@ function hud(){
  $('chips').innerHTML=run.ids.slice(-8).map(icon).join('');
  $('rewind').hidden=!run.log.length||rewinds(run)<=0||run.screen!=='play';
  $('rewind').textContent='↶ 回溯 '+rewinds(run);
- const growth=run.ids.includes('grow')?Math.min(5,run.log.filter(v=>v.hit).length)*(run.ids.includes('giant')?9:6):0;
+ const growth=run.ids.includes('grow')?Math.min(5,run.log.filter(v=>v.hit).length)*(run.ids.includes('giant')?7:6):0;
  const dynamic=run.ids.includes('ray')&&run.log.length%2?'下一口 · 月光束':growth?'半径已成长 '+growth+'%':'';
  $('guide').textContent=board.specks.length?'光圈里还有碎屑':board.moves===1?'最后一口，别漏掉边角':l.regen?'再过 '+(3-run.log.filter(v=>v.phase===run.phase).length%3)+' 口再生':l.boss?l.hint:!run.log.length?'拖动瞄准，松手咬一口':dynamic||'把每个角落都吃光';
 }
@@ -95,6 +96,10 @@ function contact(mark){
  const action=play(run,board,mark);
  if(!action)return;
  if(run.screen==='clear'||run.screen==='won')stats.best=Math.max(stats.best,run.stars);
+ if(['clear','won'].includes(run.screen)){
+  run.dust=board.level.boss?6:2;
+  reward('hunt',run.dust,run.round);
+ }
  if(run.screen==='won')stats.wins++;
  saveAll();hud();
  if(action.hit){
@@ -127,7 +132,7 @@ function result(){
  const panel=$('result');
  let title=win?'月王被吃掉啦':clear?spec(run).name+'吃光啦':empty?'还差一点点':'今晚先回家吧';
  const sub=win||state==='lost'?'吃光 '+(win?15:run.round-1)+' 轮　·　★ '+run.stars+'　·　共 '+run.used+' 口':
- clear?'第 '+run.round+' 轮　·　剩 '+remaining(run)+' 口　·　累计 ★ '+run.stars:
+ clear?'第 '+run.round+' 轮　·　剩 '+remaining(run)+' 口　·　小屋 ✦ +'+(run.dust||0):
  !restore(run).remaining?'外层吃完了，里面还有月亮':'第 '+run.round+' 轮　·　口数用完啦';
  panel.innerHTML='<div class="resultTop"><div class="eyebrow">'+(win||state==='lost'?'本局结算':'月 王 之 夜')+'</div><h2>'+title+'</h2><p>'+sub+'</p>'+
  (clear?'<div class="bigStars">'+'★'.repeat(run.earned)+'<span>'+'★'.repeat(3-run.earned)+'</span></div>':

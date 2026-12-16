@@ -10,7 +10,7 @@ export const powers={
  bet:['赌徒','一半机会半径 ×3，否则额外消耗一口','star',4],
  offer:['献祭','失去 1 颗心，随机获得两项进攻能力','bolt',4],
  mirror:['影子猫','对面多咬一口，半径为原来的 60%','cats',0],
- giant:['大胃王','每一口的半径增加 22%','big',1],
+ giant:['大胃王','每一口的半径增加 10%','big',1],
  spark:['爆米花','咬痕四周额外炸开四朵小花','burst',2],
  twin:['双子星','奇数口时，两侧各多一只小猫','pair',0],
  grow:['越吃越胖','每咬中一次，半径增加 6%，最多 30%','up',1],
@@ -32,7 +32,7 @@ export const powers={
 };
 export const combos=[
  ['mirror','twin','四重影','双子星每口都出现，分身变大'],
- ['giant','grow','无底洞','成长加速，最高增加 45%'],
+ ['giant','grow','无底洞','成长加速，最高增加 35%'],
  ['spark','chain','连环爆破','闪电落点也会爆炸'],
  ['spark','ray','十字星','月光束同时打穿横排'],
  ['first','last','甜点时间','首尾强化同时作用在第一口和最后两口'],
@@ -140,12 +140,13 @@ export function plan(r,b,p){
  let combo=0;
  for(let i=n-2;i>=0&&r.log[i].hit;i--)combo++;
  const bookends=has('first')&&has('last');
- let scale=1+.22*has('giant')+.32*has('risk');
- if(has('grow'))scale+=Math.min(hits,5)*(has('giant')?.09:.06);
+ let scale=1+.10*has('giant')+.32*has('risk');
+ if(has('grow'))scale+=Math.min(hits,5)*(has('giant')?.07:.06);
  if(n===1&&has('first')||bookends&&left<=2)scale+=.45;
  if(left<=2&&has('last')||bookends&&n===1)scale+=.35;
  if(has('streak')&&combo%3===2)scale+=.55;
  if(has('fever'))scale+=.2*Math.min(combo,4);
+ if(scale>1.45)scale=1.45+(scale-1.45)*.6;
  scale=(scale+.8*has('feast'))*(has('nine')?.75:1)*(has('hole')?2:1);
  const rad=Math.round(b.level.radius*scale*(p.jackpot?3:1)),{x,y}=p;
  const cuts=[mark(x,y,rad,'main')];

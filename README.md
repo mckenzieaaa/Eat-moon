@@ -1,5 +1,7 @@
 # Eat-moon
 
+[进入星星小屋](https://mckenzieaaa.github.io/Eat-moon/home/)。从小屋进入三个吃月亮模式、接住流星、月光钓鱼或星座回声。通关和小游戏得分能赚取装饰用的星星。所有进度保存在当前浏览器。
+
 [挑战《月王之夜》](https://mckenzieaaa.github.io/Eat-moon/hunt/)。15 轮、5 位首领、8 次选牌。第 4 轮起可能出现禁忌能力。击败月王可携带本局能力继续挑战无尽模式。与轻松夜游分开保存。运行 `node tests/hunt.mjs` 检查首领与冒险流程。
 
 [试玩肉鸽模式《月下夜游》](https://mckenzieaaa.github.io/Eat-moon/night/)。每局 3 颗心、8 轮挑战，从 20 种能力中搭配出 9 种组合。最后一轮的光环与月王真身共用口数。进度保存在当前浏览器，与经典模式分开。可用游戏内二维码分享。运行 `node tests/night.mjs` 测试整局流程。
